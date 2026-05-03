@@ -13,7 +13,7 @@ class LoginWindow(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle(f"{APP_NAME} - 登录")
-        self.setMinimumSize(400, 350)
+        self.setMinimumSize(450, 450)
         self.setWindowFlags(self.windowFlags() & ~Qt.WindowType.WindowContextHelpButtonHint)
         
         self.main_window = None
@@ -49,16 +49,18 @@ class LoginWindow(QDialog):
         # 密码输入框
         self.password_input = QLineEdit()
         self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
-        self.password_input.setFont(QFont("Microsoft YaHei", 11))
-        self.password_input.setMinimumHeight(40)
+        self.password_input.setFont(QFont("Microsoft YaHei", 12))
+        self.password_input.setMinimumHeight(50)
         self.password_input.setStyleSheet("""
             QLineEdit {
-                border: 1px solid #ccc;
-                border-radius: 5px;
-                padding: 5px 10px;
+                border: 2px solid #ccc;
+                border-radius: 8px;
+                padding: 8px 15px;
+                font-size: 14px;
             }
             QLineEdit:focus {
-                border: 1px solid #0078d4;
+                border: 2px solid #0078d4;
+                background-color: #f0f8ff;
             }
         """)
         self.password_input.returnPressed.connect(self.on_submit)
@@ -72,16 +74,18 @@ class LoginWindow(QDialog):
         
         self.confirm_password_input = QLineEdit()
         self.confirm_password_input.setEchoMode(QLineEdit.EchoMode.Password)
-        self.confirm_password_input.setFont(QFont("Microsoft YaHei", 11))
-        self.confirm_password_input.setMinimumHeight(40)
+        self.confirm_password_input.setFont(QFont("Microsoft YaHei", 12))
+        self.confirm_password_input.setMinimumHeight(50)
         self.confirm_password_input.setStyleSheet("""
             QLineEdit {
-                border: 1px solid #ccc;
-                border-radius: 5px;
-                padding: 5px 10px;
+                border: 2px solid #ccc;
+                border-radius: 8px;
+                padding: 8px 15px;
+                font-size: 14px;
             }
             QLineEdit:focus {
-                border: 1px solid #0078d4;
+                border: 2px solid #0078d4;
+                background-color: #f0f8ff;
             }
         """)
         self.confirm_password_input.hide()
