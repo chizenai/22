@@ -11,20 +11,59 @@ from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 from core.database import db_manager
 
-# 设置中文字体
-plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Arial Unicode MS']
-plt.rcParams['axes.unicode_minus'] = False
+# 配置中文字体 - Windows系统
+def configure_chinese_font():
+    # 优先尝试的中文字体列表
+    chinese_fonts = [
+        'Microsoft YaHei',  # 微软雅黑
+        'SimHei',            # 黑体
+        'SimSun',            # 宋体
+        'KaiTi',             # 楷体
+        'FangSong',          # 仿宋
+        'Arial Unicode MS',
+        'DejaVu Sans'
+    ]
+    
+    # 查找系统中可用的中文字体
+    available_fonts = {f.name for f in font_manager.fontManager.ttflist}
+    
+    # 找到第一个可用的中文字体
+    selected_font = None
+    for font in chinese_fonts:
+        if font in available_fonts:
+            selected_font = font
+            break
+    
+    # 如果没有找到，尝试使用系统默认字体
+    if not selected_font:
+        selected_font = 'sans-serif'
+    
+    # 设置字体参数
+    plt.rcParams['font.family'] = 'sans-serif'
+    plt.rcParams['font.sans-serif'] = [selected_font] + chinese_fonts
+    plt.rcParams['axes.unicode_minus'] = False  # 解决负号显示问题
+    
+    # 设置默认字体大小
+    plt.rcParams['font.size'] = 10
+    
+    return selected_font
+
+# 配置字体
+CHINESE_FONT = configure_chinese_font()
 
 class ChartsCanvas(FigureCanvas):
     def __init__(self, parent=None, width=10, height=8, dpi=100):
+        # 创建Figure前确保字体已配置
         self.fig = Figure(figsize=(width, height), dpi=dpi)
+        
+        # 显式设置Figure的字体
+        self.fig.set_facecolor('#f5f5f5')
+        
         super().__init__(self.fig)
         self.setParent(parent)
-        
-        # 设置背景颜色
-        self.fig.patch.set_facecolor('#f5f5f5')
 
 class ChartsWidget(QWidget):
     def __init__(self, parent=None):
@@ -207,8 +246,8 @@ class ChartsWidget(QWidget):
         
         if not tag_stats:
             # 没有数据
-            ax.text(0.5, 0.5, "暂无数据", fontsize=16, ha='center', va='center')
-            ax.set_title(f"{chart_type}分类占比 ({start_date} 至 {end_date})", fontsize=14, pad=20)
+            ax.text(0.5, 0.5, "暂无数据", fontsize=16, ha='center', va='center', fontfamily=CHINESE_FONT)
+            ax.set_title(f"{chart_type}分类占比 ({start_date} 至 {end_date})", fontsize=14, pad=20, fontfamily=CHINESE_FONT)
             ax.axis('off')
         else:
             # 按金额排序
@@ -243,30 +282,39 @@ class ChartsWidget(QWidget):
                 startangle=90,
                 colors=colors[:len(labels)],
                 wedgeprops=dict(width=0.3, edgecolor='w'),
-                textprops=dict(fontsize=10)
+                textprops=dict(fontsize=10, fontfamily=CHINESE_FONT)
             )
             
-            # 设置百分比文本样式
+            # 设置百分比文本样式 - 显式设置字体
             for autotext in autotexts:
                 autotext.set_fontsize(10)
                 autotext.set_fontweight('bold')
+                autotext.set_fontfamily(CHINESE_FONT)
+                autotext.set_color('white')
             
-            # 设置标题
+            # 设置标签文本样式
+            for text in texts:
+                text.set_fontfamily(CHINESE_FONT)
+                text.set_fontsize(10)
+            
+            # 设置标题 - 显式设置字体
             ax.set_title(
                 f"{chart_type}分类占比 ({start_date} 至 {end_date})\n总{chart_type}金额: ¥{total_amount:.2f}",
                 fontsize=14,
-                pad=20
+                pad=20,
+                fontfamily=CHINESE_FONT
             )
             
             # 确保饼图是圆形
             ax.axis('equal')
             
             # 添加图例
-            ax.legend(
+            legend = ax.legend(
                 wedges,
                 [label.split('\n')[0] for label in labels],
                 loc="best",
-                bbox_to_anchor=(1, 0, 0.5, 1)
+                bbox_to_anchor=(1, 0, 0.5, 1),
+                prop={'family': CHINESE_FONT, 'size': 10}
             )
         
         # 调整布局
@@ -368,8 +416,8 @@ class ChartsWidget(QWidget):
         
         if not amounts_for_plot or all(a == 0 for a in amounts_for_plot):
             # 没有数据
-            ax.text(0.5, 0.5, "暂无数据", fontsize=16, ha='center', va='center')
-            ax.set_title(f"{chart_type}趋势 ({start_date} 至 {end_date})", fontsize=14, pad=20)
+            ax.text(0.5, 0.5, "暂无数据", fontsize=16, ha='center', va='center', fontfamily=CHINESE_FONT)
+            ax.set_title(f"{chart_type}趋势 ({start_date} 至 {end_date})", fontsize=14, pad=20, fontfamily=CHINESE_FONT)
             ax.axis('off')
         else:
             # 绘制折线图
@@ -404,24 +452,36 @@ class ChartsWidget(QWidget):
                         xytext=(0, 10),
                         ha='center',
                         fontsize=9,
-                        fontweight='bold'
+                        fontweight='bold',
+                        fontfamily=CHINESE_FONT
                     )
             
-            # 设置标题
+            # 设置标题 - 显式设置字体
             ax.set_title(
                 f"{chart_type}趋势 ({start_date} 至 {end_date})",
                 fontsize=14,
-                pad=20
+                pad=20,
+                fontfamily=CHINESE_FONT
             )
             
-            # 设置Y轴标签
-            ax.set_ylabel(f"{chart_type}金额 (¥)", fontsize=12)
+            # 设置Y轴标签 - 显式设置字体
+            ax.set_ylabel(
+                f"{chart_type}金额 (¥)", 
+                fontsize=12,
+                fontfamily=CHINESE_FONT
+            )
             
             # 设置网格
             ax.grid(True, linestyle='--', alpha=0.7)
             
-            # 旋转X轴标签
+            # 设置X轴标签旋转和字体
             plt.setp(ax.get_xticklabels(), rotation=45, ha='right')
+            for label in ax.get_xticklabels():
+                label.set_fontfamily(CHINESE_FONT)
+            
+            # 设置Y轴标签字体
+            for label in ax.get_yticklabels():
+                label.set_fontfamily(CHINESE_FONT)
             
             # 设置Y轴从0开始
             ax.set_ylim(bottom=0)
@@ -435,7 +495,9 @@ class ChartsWidget(QWidget):
                 linewidth=1.5,
                 label=f'平均值: ¥{avg_amount:.2f}'
             )
-            ax.legend()
+            
+            # 设置图例字体
+            ax.legend(prop={'family': CHINESE_FONT, 'size': 10})
         
         # 调整布局
         self.line_canvas.fig.tight_layout()
