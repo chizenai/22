@@ -101,6 +101,9 @@ class DatabaseManager:
     # 主密码相关方法
     def set_master_password(self, password):
         key, salt = encryption_manager.derive_key_from_password(password)
+        
+        # 先设置密钥，然后才能加密数据
+        encryption_manager.set_key(key)
         password_hash = encryption_manager.encrypt('verified')
         
         with self.get_connection() as conn:
@@ -113,15 +116,14 @@ class DatabaseManager:
             if existing:
                 cursor.execute('''
                     UPDATE master_password SET salt = ?, password_hash = ? WHERE id = ?
-                ''', (salt, password_hash.decode('utf-8'), existing['id']))
+                ''', (salt, password_hash, existing['id']))
             else:
                 cursor.execute('''
                     INSERT INTO master_password (salt, password_hash) VALUES (?, ?)
-                ''', (salt, password_hash.decode('utf-8')))
+                ''', (salt, password_hash))
             
             # 保存密钥到文件（用于后续加密数据）
             encryption_manager.save_key(key)
-            encryption_manager.set_key(key)
             
             conn.commit()
         return True
